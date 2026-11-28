@@ -1,0 +1,16 @@
+{
+  "name": "festina-lente-roadmap-tools",
+  "private": true,
+  "type": "module",
+  "description": "Generates and validates progress.json + ROADMAP.md from the course index and the hand-curated tiers.",
+  "scripts": {
+    "index": "node index-course.mjs",
+    "gen": "node gen.mjs",
+    "validate": "node validate.mjs",
+    "build": "node gen.mjs && node validate.mjs"
+  },
+  "devDependencies": {
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1"
+  }
+}

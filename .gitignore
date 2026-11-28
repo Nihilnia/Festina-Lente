@@ -1,0 +1,56 @@
+# ---- Course media: never commit (moved into lesson folders, kept local) ----
+*.mp4
+*.mkv
+*.webm
+*.mov
+*.avi
+*.m4v
+*.srt
+*.vtt
+
+# Local-only copies of course material (Udemy HTML lectures/exercises, slide images, PDFs)
+**/_local/
+
+# Archives (starter zips are extracted and deleted; never commit an archive by accident)
+*.zip
+
+# ---- Dependencies & build output (root app + every extracted starter project) ----
+**/node_modules/
+**/dist/
+**/build/
+**/.next/
+**/out/
+**/coverage/
+**/.vite/
+**/.turbo/
+**/.react-router/
+**/playwright-report/
+**/test-results/
+*.tsbuildinfo
+
+# Tauri / Rust
+app/src-tauri/target/
+app/src-tauri/gen/
+
+# ---- Local config & secrets ----
+app/config.local.json
+.env
+.env.*
+!.env.example
+
+# ---- Logs ----
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-error.log*
+
+# ---- OS / editor junk ----
+.DS_Store
+Thumbs.db
+desktop.ini
+__MACOSX/
+.idea/
+*.swp
+
+# ---- Local-only project notes (contain machine paths; repo is public) ----
+INITIAL_PROMPT.md

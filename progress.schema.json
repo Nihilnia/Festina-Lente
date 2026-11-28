@@ -1,0 +1,196 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nihilnia.github.io/Festina-Lente/progress.schema.json",
+  "title": "Festina Lente progress",
+  "description": "Single source of truth for the Festina Lente desktop app and the read-only GitHub Pages roadmap. Only repo-relative or course-relative paths; the local course base path lives in the gitignored app/config.local.json. Aggregates (percentages, hours left) are computed by the UIs and never stored.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "course", "plan", "tiers", "tracks", "updatedAt", "sections"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schemaVersion": { "const": 1 },
+    "course": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "repo", "branch"],
+      "properties": {
+        "title": { "type": "string" },
+        "repo": { "type": "string", "pattern": "^[\\w.-]+/[\\w.-]+$" },
+        "branch": { "type": "string" },
+        "pagesUrl": { "type": "string", "format": "uri" }
+      }
+    },
+    "plan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["hoursPerDay", "totalDays", "order"],
+      "properties": {
+        "hoursPerDay": { "type": "number", "exclusiveMinimum": 0 },
+        "totalDays": { "type": "integer", "minimum": 1 },
+        "startDate": { "type": ["string", "null"], "format": "date" },
+        "order": { "description": "Section numbers in study order (same order as the sections array).", "type": "array", "items": { "type": "integer" }, "uniqueItems": true }
+      }
+    },
+    "tiers": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["must", "skim", "skip", "supplement"],
+      "properties": {
+        "must": { "$ref": "#/$defs/tierInfo" },
+        "skim": { "$ref": "#/$defs/tierInfo" },
+        "skip": { "$ref": "#/$defs/tierInfo" },
+        "supplement": { "$ref": "#/$defs/tierInfo" }
+      }
+    },
+    "tracks": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/trackId" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["label"],
+        "properties": { "label": { "type": "string" }, "description": { "type": "string" } }
+      }
+    },
+    "updatedAt": { "type": "string", "format": "date-time" },
+    "sections": { "type": "array", "items": { "$ref": "#/$defs/section" } }
+  },
+  "$defs": {
+    "tierId": { "enum": ["must", "skim", "skip", "supplement"] },
+    "trackId": { "enum": ["core", "router", "data", "typescript", "redux", "next", "extras", "testing", "legacy"] },
+    "status": { "enum": ["not_started", "in_progress", "done"] },
+    "timestamp": { "type": ["string", "null"], "format": "date-time" },
+    "relPath": {
+      "description": "Relative path with forward slashes: no drive letter, no leading slash, no '..', no Windows-reserved characters.",
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?![A-Za-z]:)(?![\\\\/])(?!.*(^|/)\\.\\.(/|$))[^<>:\"|?*\\\\]+$"
+    },
+    "repoDir": {
+      "description": "Repo-relative folder. Kept at or under 100 characters so starter projects' node_modules stay within MAX_PATH.",
+      "allOf": [{ "$ref": "#/$defs/relPath" }, { "maxLength": 100, "pattern": "^Section \\d+ — [^/]+(/[^/]+)*[^. /]$" }]
+    },
+    "tierInfo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "short", "description"],
+      "properties": {
+        "label": { "type": "string" },
+        "short": { "type": "string" },
+        "speed": { "type": ["number", "null"] },
+        "description": { "type": "string" }
+      }
+    },
+    "link": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label"],
+      "oneOf": [{ "required": ["url"] }, { "required": ["file"] }],
+      "properties": {
+        "label": { "type": "string" },
+        "url": { "type": "string", "format": "uri" },
+        "file": { "$ref": "#/$defs/relPath", "description": "Local file relative to the section's sourceDir." }
+      }
+    },
+    "sourceItem": {
+      "description": "A file in the local course folder (relative to the section's sourceDir) and where the app puts it inside the lesson folder. dest '.' = lesson root (videos, gitignored by extension); 'code/' = extracted starter project (single root folder flattened, __MACOSX/.DS_Store stripped, zip removed); '_local/' = gitignored local-only copy (copyrighted HTML, slides, PDFs); null = never moved (old-course video archives, duplicate zips).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["file", "kind", "dest"],
+      "properties": {
+        "file": { "$ref": "#/$defs/relPath" },
+        "kind": { "enum": ["video", "html", "code", "slides", "pdf", "video-archive", "duplicate"] },
+        "dest": { "enum": [".", "code/", "_local/", null] }
+      }
+    },
+    "starter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "type": { "enum": ["local-zip", "remote-zip", "external", "scaffold"], "description": "local-zip: zip in the course folder; remote-zip: download rawUrl then extract like a local zip; external: online sandbox only (open url, code stays remote unless you export it); scaffold: create a fresh project from a template." },
+        "file": { "$ref": "#/$defs/relPath" },
+        "url": { "type": "string", "format": "uri" },
+        "rawUrl": { "type": "string", "format": "uri" },
+        "template": { "enum": ["vite-react", "vite-react-ts", "next", "react-router"] }
+      },
+      "allOf": [
+        { "if": { "properties": { "type": { "const": "local-zip" } } }, "then": { "required": ["file"] } },
+        { "if": { "properties": { "type": { "const": "remote-zip" } } }, "then": { "required": ["url", "rawUrl"] } },
+        { "if": { "properties": { "type": { "const": "external" } } }, "then": { "required": ["url"] } },
+        { "if": { "properties": { "type": { "const": "scaffold" } } }, "then": { "required": ["template"] } }
+      ]
+    },
+    "project": {
+      "description": "Multi-lesson starter projects. 'introduces' = this lesson creates the project in <repoDir>/code; 'continues' = keep working in the project created by an earlier lesson (dir points there); 'none' = no code project. 'Done' always stages the whole parent section folder plus progress.json, so edits in an earlier lesson's project are captured.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["role"],
+      "properties": {
+        "role": { "enum": ["introduces", "continues", "none"] },
+        "id": { "type": "string", "pattern": "^s\\d{2}-[a-z0-9-]+$" },
+        "dir": { "$ref": "#/$defs/repoDir" },
+        "starter": { "$ref": "#/$defs/starter" },
+        "alternativeStarter": { "$ref": "#/$defs/starter" }
+      },
+      "allOf": [
+        { "if": { "properties": { "role": { "const": "introduces" } } }, "then": { "required": ["id", "dir", "starter"] } },
+        { "if": { "properties": { "role": { "const": "continues" } } }, "then": { "required": ["id", "dir"], "not": { "required": ["starter"] } } },
+        { "if": { "properties": { "role": { "const": "none" } } }, "then": { "maxProperties": 1 } }
+      ]
+    },
+    "lesson": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "number", "kind", "title", "tier", "speed", "rationale", "durationSec", "studyMin", "day", "source", "links", "repoDir", "project", "status", "startedAt", "completedAt"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^s\\d{2}-(l\\d{3}|ex|sup-[a-z0-9-]+)$" },
+        "number": { "type": ["integer", "null"], "description": "Global Udemy lecture number; null for exercises and supplements." },
+        "kind": { "enum": ["video", "article", "exercise", "supplement"] },
+        "title": { "type": "string" },
+        "tier": { "$ref": "#/$defs/tierId" },
+        "speed": { "enum": [1, 2, null] },
+        "rationale": { "type": "string" },
+        "task": { "type": "string", "description": "Hands-on task for exercises and supplements." },
+        "replaces": { "type": "array", "items": { "type": "string" }, "description": "Titles of the folded Udemy coding exercises / quizzes (exercise only)." },
+        "starterFrom": { "type": ["string", "null"], "pattern": "^(scaffold:[a-z-]+|s\\d{2}-[a-z0-9-]+)$" },
+        "durationSec": { "type": ["integer", "null"], "minimum": 0 },
+        "buildMin": { "type": "integer", "minimum": 1, "description": "Extra build-first minutes included in studyMin." },
+        "studyMin": { "type": "integer", "minimum": 0 },
+        "day": { "type": ["integer", "null"], "minimum": 1 },
+        "source": { "type": "array", "items": { "$ref": "#/$defs/sourceItem" } },
+        "links": { "type": "array", "items": { "$ref": "#/$defs/link" } },
+        "repoDir": { "$ref": "#/$defs/repoDir" },
+        "project": { "$ref": "#/$defs/project" },
+        "status": { "$ref": "#/$defs/status" },
+        "startedAt": { "$ref": "#/$defs/timestamp" },
+        "completedAt": { "$ref": "#/$defs/timestamp" }
+      },
+      "allOf": [
+        { "if": { "properties": { "kind": { "const": "video" } } }, "then": { "properties": { "number": { "type": "integer" }, "durationSec": { "type": "integer" }, "tier": { "enum": ["must", "skim", "skip"] } } } },
+        { "if": { "properties": { "kind": { "const": "article" } } }, "then": { "properties": { "number": { "type": "integer" }, "durationSec": { "type": "null" }, "tier": { "enum": ["must", "skim", "skip"] } } } },
+        { "if": { "properties": { "kind": { "const": "exercise" } } }, "then": { "required": ["task", "replaces", "starterFrom"], "properties": { "number": { "type": "null" }, "tier": { "enum": ["must", "skim", "skip"] } } } },
+        { "if": { "properties": { "kind": { "const": "supplement" } } }, "then": { "required": ["task", "starterFrom"], "properties": { "number": { "type": "null" }, "tier": { "const": "supplement" } } } },
+        { "if": { "properties": { "tier": { "const": "skip" } } }, "then": { "properties": { "day": { "type": "null" }, "studyMin": { "const": 0 } } } },
+        { "if": { "properties": { "status": { "const": "done" } } }, "then": { "properties": { "completedAt": { "type": "string" } } } }
+      ]
+    },
+    "section": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "number", "title", "shortTitle", "track", "sourceDir", "repoDir", "createdAt", "links", "lessons"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^s\\d{2}$" },
+        "number": { "type": "integer", "minimum": 1 },
+        "title": { "type": "string", "description": "Full Udemy section title." },
+        "shortTitle": { "type": "string", "description": "Display title; the sanitized form is used in repoDir and commit messages." },
+        "track": { "$ref": "#/$defs/trackId" },
+        "sourceDir": { "$ref": "#/$defs/relPath", "description": "Folder name inside the local course base (app/config.local.json)." },
+        "repoDir": { "$ref": "#/$defs/repoDir" },
+        "createdAt": { "$ref": "#/$defs/timestamp" },
+        "links": { "type": "array", "items": { "$ref": "#/$defs/link" } },
+        "lessons": { "type": "array", "items": { "$ref": "#/$defs/lesson" } }
+      }
+    }
+  }
+}
