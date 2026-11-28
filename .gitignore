@@ -17,6 +17,7 @@
 # ---- Dependencies & build output (root app + every extracted starter project) ----
 **/node_modules/
 **/dist/
+**/dist-web/
 **/build/
 **/.next/
 **/out/

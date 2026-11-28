@@ -1,0 +1,537 @@
+/* Festina Lente additions on top of Brain's theme.css. Same monochrome language; only new pieces live here. */
+
+/* ---------- Shell ---------- */
+.fl-sidebar-spacer {
+  flex: 1;
+}
+
+.fl-titlebar-view {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-left: 10px;
+  padding-left: 10px;
+  border-left: 1px solid var(--border-subtle);
+}
+
+.fl-web-header {
+  height: 46px;
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 16px;
+  background: rgba(5, 5, 5, 0.9);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.fl-web-header img {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}
+
+.fl-web-header .titlebar-title {
+  white-space: nowrap;
+}
+
+.fl-web-header-meta {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fl-web-header a {
+  color: var(--text-secondary);
+}
+
+.fl-mobile-nav {
+  display: none;
+}
+
+.fl-boot {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.toast-action {
+  display: inline-block;
+  margin-top: 6px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.fl-modal-wide {
+  width: min(860px, 100%);
+}
+
+/* ---------- Tier pills ---------- */
+.fl-tier {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 9.5px;
+  font-family: var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 1px 6px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #e4e4e7;
+  background: rgba(255, 255, 255, 0.04);
+  white-space: nowrap;
+}
+
+.fl-tier.must {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #000000;
+  font-weight: 700;
+}
+
+.fl-tier.skim {
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+.fl-tier.skip {
+  border-style: dashed;
+  color: var(--text-muted);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.fl-tier.supplement {
+  border-style: dotted;
+  border-color: rgba(255, 255, 255, 0.7);
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.18);
+}
+
+/* ---------- Lesson rows ---------- */
+.fl-lesson-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.repo-card.fl-lesson-row {
+  grid-template-columns: 52px minmax(0, 1fr) minmax(150px, 190px) auto;
+  grid-template-areas: "num id meta actions";
+  padding: 10px 12px 10px 16px;
+  gap: 12px;
+}
+
+.fl-lesson-num {
+  grid-area: num;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-secondary);
+  letter-spacing: 0.04em;
+}
+
+.fl-lesson-row .repo-identity {
+  grid-area: id;
+}
+
+.fl-lesson-meta {
+  grid-area: meta;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--text-muted);
+  min-width: 0;
+}
+
+.fl-lesson-row .repo-actions {
+  grid-area: actions;
+}
+
+.fl-lesson-row.is-skip {
+  opacity: 0.55;
+}
+
+.fl-lesson-row.is-skip:hover {
+  opacity: 0.9;
+}
+
+.fl-lesson-rationale {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fl-lesson-row .btn-sm {
+  gap: 5px;
+}
+
+@container main (max-width: 1120px) {
+  .repo-card.fl-lesson-row {
+    grid-template-columns: 52px minmax(0, 1fr) auto;
+    grid-template-areas:
+      "num id actions"
+      "num meta actions";
+    row-gap: 6px;
+  }
+
+  .fl-lesson-meta {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+}
+
+@container main (max-width: 760px) {
+  .repo-card.fl-lesson-row {
+    grid-template-columns: 44px minmax(0, 1fr);
+    grid-template-areas:
+      "num id"
+      "num meta"
+      "actions actions";
+  }
+
+  .fl-lesson-row .repo-actions {
+    justify-content: flex-start;
+  }
+}
+
+/* ---------- Section groups ---------- */
+.fl-group {
+  margin-bottom: 18px;
+}
+
+.fl-group-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 2px 8px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--border-subtle);
+  cursor: pointer;
+  background: none;
+  border-top: 0;
+  border-left: 0;
+  border-right: 0;
+  width: 100%;
+  color: inherit;
+  text-align: left;
+  font: inherit;
+}
+
+.fl-group-head:focus-visible {
+  outline: 1px solid var(--accent-border);
+  outline-offset: 2px;
+}
+
+.fl-group-title {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 800;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.fl-group-sub {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.fl-group-bar {
+  margin-left: auto;
+  width: 120px;
+  flex-shrink: 0;
+}
+
+.fl-fold {
+  margin-top: 6px;
+}
+
+.fl-fold-btn {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  background: none;
+  border: 1px dashed var(--border);
+  border-radius: 6px;
+  padding: 5px 10px;
+  cursor: pointer;
+}
+
+.fl-fold-btn:hover {
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+
+/* ---------- Cards grid (tracks, today) ---------- */
+.fl-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 11px;
+}
+
+.fl-track-card {
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+}
+
+.fl-track-card:hover {
+  border-color: rgba(255, 255, 255, 0.42);
+}
+
+.fl-track-card:focus-visible {
+  outline: 1px solid var(--accent-border);
+  outline-offset: 2px;
+}
+
+.fl-kv {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.fl-kv > span:first-child {
+  color: var(--text-muted);
+}
+
+.fl-section-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin: 18px 0 8px;
+}
+
+.fl-section-label:first-child {
+  margin-top: 0;
+}
+
+.fl-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+}
+
+.fl-hero-day {
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1;
+  color: #ffffff;
+}
+
+.fl-hero-sub {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 6px;
+}
+
+/* ---------- Activity ---------- */
+.fl-commit {
+  display: grid;
+  grid-template-columns: 74px 130px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: baseline;
+  padding: 8px 2px;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 12px;
+}
+
+.fl-commit code {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.fl-commit-date {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--text-muted);
+}
+
+.fl-commit-subject {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #ffffff;
+}
+
+.fl-commit-body {
+  grid-column: 3 / 5;
+  color: var(--text-muted);
+  font-size: 11.5px;
+  white-space: pre-wrap;
+}
+
+/* ---------- Dialog bits ---------- */
+.fl-paths {
+  max-height: 180px;
+  overflow-y: auto;
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-secondary);
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.fl-paths div {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fl-paths .st {
+  display: inline-block;
+  width: 22px;
+  color: var(--text-muted);
+}
+
+.fl-commit-preview {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px dashed var(--border);
+  color: #ffffff;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.fl-hint {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.fl-inline-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* ---------- Web build ---------- */
+.is-web .app-shell {
+  border: 0;
+  height: 100dvh;
+}
+
+html.is-web,
+html.is-web body,
+html.is-web #root {
+  height: 100dvh;
+}
+
+@media (max-width: 767px) {
+  .is-web .sidebar {
+    display: none;
+  }
+
+  .is-web .fl-mobile-nav {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 4px;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border-subtle);
+    max-width: 100%;
+  }
+
+  .is-web .fl-mobile-nav .filter-pill,
+  .is-web .btn,
+  .is-web .btn-sm,
+  .is-web .filter-pill {
+    min-height: 40px;
+  }
+
+  .is-web .fl-web-header-meta {
+    display: none;
+  }
+
+  .is-web .view-scroll {
+    padding: 14px 12px 24px;
+  }
+
+  .is-web .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .is-web .page-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .is-web .toolbar,
+  .is-web .toolbar-left {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+  }
+
+  /* theme.css gives these a flex-basis meant for row layout; in a column it becomes height. */
+  .is-web .page-header > div:first-child,
+  .is-web .toolbar-left > * {
+    flex: 0 0 auto;
+  }
+
+  .is-web .search-wrap {
+    width: 100%;
+    max-width: none;
+  }
+
+  .is-web .search-input {
+    width: 100%;
+  }
+
+  .is-web .fl-commit {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+
+  .is-web .fl-commit-body {
+    grid-column: auto;
+  }
+
+  .is-web .fl-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .is-web .fl-group-bar {
+    display: none;
+  }
+}

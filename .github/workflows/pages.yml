@@ -1,0 +1,58 @@
+name: Pages
+
+# Read-only roadmap: the same React UI built with `vite build --mode web`,
+# fed by the repo-root progress.json. Redeploys whenever a "Done" commit
+# updates progress.json or the UI changes.
+on:
+  push:
+    branches: [main]
+    paths:
+      - progress.json
+      - 'app/src/**'
+      - 'app/public/**'
+      - app/index.html
+      - app/vite.config.ts
+      - app/tsconfig.json
+      - 'app/package*.json'
+      - .github/workflows/pages.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - name: Build (web mode)
+        working-directory: app
+        run: |
+          npm ci
+          npm run build:web
+      - name: Add progress.json
+        run: cp progress.json app/dist-web/progress.json
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: app/dist-web
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
