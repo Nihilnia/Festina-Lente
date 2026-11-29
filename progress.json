@@ -118,7 +118,7 @@
       "description": "Class components, summary and old-course bonus content (S14, S33–S40)"
     }
   },
-  "updatedAt": "2026-11-29T01:12:29.817Z",
+  "updatedAt": "2026-11-29T01:15:23.655Z",
   "sections": [
     {
       "id": "s01",
@@ -430,9 +430,9 @@
           "project": {
             "role": "none"
           },
-          "status": "in_progress",
+          "status": "done",
           "startedAt": "2026-11-29T01:12:29.817Z",
-          "completedAt": null
+          "completedAt": "2026-11-29T01:15:23.655Z"
         },
         {
           "id": "s01-sup-modern-setup",
