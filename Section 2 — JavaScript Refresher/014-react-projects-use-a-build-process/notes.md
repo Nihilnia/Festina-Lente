@@ -16,7 +16,13 @@
 
 ## Key takeaways
 
-- 
+- Theres a building process back in the scenes.
+React codes are not the codes that browser expects.
+Why? Because mostly we are not writing js codes; neither html.
+We are using something called JSX. In basic terms js and html together.
+React's build tools make them how browsers accept. Like a standard html-js.
+Thats why we are seeing bunch of script injections if we open the source codes of the page
+in the browser.
 
 ## Questions
 
