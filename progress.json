@@ -118,7 +118,7 @@
       "description": "Class components, summary and old-course bonus content (S14, S33–S40)"
     }
   },
-  "updatedAt": "2026-11-29T01:15:38.784Z",
+  "updatedAt": "2026-11-29T01:23:25.077Z",
   "sections": [
     {
       "id": "s01",
@@ -472,9 +472,9 @@
               "template": "vite-react"
             }
           },
-          "status": "in_progress",
+          "status": "done",
           "startedAt": "2026-11-29T01:15:38.784Z",
-          "completedAt": null
+          "completedAt": "2026-11-29T01:23:25.077Z"
         }
       ]
     },

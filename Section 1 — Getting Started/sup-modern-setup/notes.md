@@ -18,11 +18,13 @@ Scaffold with npm create vite@latest (react template), confirm React 19.2, add e
 
 ## Key takeaways
 
-- 
+Not much changed as I can see.
+Project structure is looks same.
 
 ## Questions
 
-- 
+Learn what is Oxlint
+and whats new with vite 8.
 
 ## Review notes
 
