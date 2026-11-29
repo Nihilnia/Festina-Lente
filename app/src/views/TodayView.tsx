@@ -1,6 +1,6 @@
 import { Kpi, PageHeader, ProgressBar } from "../components/Bits";
 import { LessonRow, type RowContext } from "../components/LessonRow";
-import { doneThisWeek, fmtMin, inProgress, overall, planState, upNext } from "../model/selectors";
+import { dayRollup, fmtMin, inProgress, overall, planState, studiedToday, upNext } from "../model/selectors";
 
 export function TodayView({ ctx }: { ctx: RowContext }) {
   const { doc } = ctx;
@@ -8,8 +8,9 @@ export function TodayView({ ctx }: { ctx: RowContext }) {
   const plan = planState(doc);
   const next = upNext(doc, plan.focusDay);
   const active = inProgress(doc);
-  const week = doneThisWeek(doc);
-  const hoursLeft = fmtMin(all.studyMin - all.doneMin);
+  const day = dayRollup(doc, plan.focusDay);
+  const today = studiedToday(doc);
+  const dayLeft = day.studyMin - day.doneMin;
 
   const planValue =
     plan.calendarDay == null ? (
@@ -39,11 +40,19 @@ export function TodayView({ ctx }: { ctx: RowContext }) {
       />
 
       <div className="kpi-grid">
-        <Kpi label="Overall" value={`${all.pct.toFixed(1)}%`} tone="accent" />
+        <Kpi
+          label={plan.focusDay != null ? `Day ${plan.focusDay} progress` : "Day progress"}
+          value={`${day.pct.toFixed(0)}%`}
+          tone="accent"
+        />
         <Kpi label="Plan day" value={planValue} tone={plan.delta != null && plan.delta < 0 ? "amber" : undefined} />
-        <Kpi label="Hours left" value={hoursLeft} />
-        <Kpi label="Done this week" value={week.length} tone={week.length ? "green" : undefined} />
-        <Kpi label="Lessons done" value={`${all.done} / ${all.total}`} />
+        <Kpi label="Left today" value={dayLeft > 0 ? fmtMin(dayLeft) : "—"} />
+        <Kpi
+          label="Studied today"
+          value={today.minutes > 0 ? fmtMin(today.minutes) : "0 min"}
+          tone={today.lessons ? "green" : undefined}
+        />
+        <Kpi label="Day lessons done" value={`${day.done} / ${day.total}`} />
       </div>
 
       <div className="settings-card" style={{ marginBottom: 16 }}>
@@ -52,10 +61,10 @@ export function TodayView({ ctx }: { ctx: RowContext }) {
             <div className="fl-hero-day">{plan.focusDay != null ? `Day ${plan.focusDay}` : "All caught up"}</div>
             <div className="fl-hero-sub">{delta}</div>
           </div>
-          <div style={{ width: 220 }}>
+          <div style={{ width: 260 }}>
             <ProgressBar pct={all.pct} />
             <div className="fl-hero-sub">
-              {fmtMin(all.doneMin)} of {fmtMin(all.studyMin)} studied
+              Course {all.pct.toFixed(1)}% · {all.done} / {all.total} lessons · {fmtMin(all.studyMin - all.doneMin)} left
             </div>
           </div>
         </div>

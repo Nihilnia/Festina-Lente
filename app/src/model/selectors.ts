@@ -110,6 +110,18 @@ export function upNext(doc: ProgressDoc, day: number | null): LessonRef[] {
   );
 }
 
+/** Rollup of every lesson scheduled on one plan day (done ones included). */
+export function dayRollup(doc: ProgressDoc, day: number | null): Rollup {
+  if (day == null) return rollup([]);
+  return rollup(allLessons(doc).filter(({ lesson }) => lesson.day === day).map((r) => r.lesson));
+}
+
+/** What was actually studied on today's local date (lessons completed + wall-clock minutes). */
+export function studiedToday(doc: ProgressDoc, now = new Date()) {
+  const today = studyByDay(doc).find((d) => d.date === localYmd(now));
+  return { lessons: today?.lessons.length ?? 0, minutes: today?.minutes ?? 0 };
+}
+
 export const inProgress = (doc: ProgressDoc) =>
   allLessons(doc).filter(({ lesson }) => lesson.status === "in_progress");
 

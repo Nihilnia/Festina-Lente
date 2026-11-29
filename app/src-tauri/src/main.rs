@@ -51,17 +51,55 @@ impl Emitter for TauriEmitter {
     }
 }
 
+fn is_repo_root(p: &Path) -> bool {
+    p.join(".git").exists() && p.join("progress.json").is_file()
+}
+
+/// Per-user file remembering the repo picked by hand (installed builds live outside the repo).
+fn remembered_repo_file() -> Option<PathBuf> {
+    std::env::var_os("APPDATA").map(|d| PathBuf::from(d).join("com.nihilnia.festinalente").join("repo-path.txt"))
+}
+
+/// Walk up from the exe, then the cwd (dev), then the remembered pick, then the repo this
+/// binary was built from. Installed copies sit in %LOCALAPPDATA%, outside the repo.
 fn find_repo_root() -> Option<PathBuf> {
-    let is_root = |p: &Path| p.join(".git").exists() && p.join("progress.json").is_file();
-    let starts = [std::env::current_exe().ok(), std::env::current_dir().ok()];
+    let remembered = remembered_repo_file()
+        .and_then(|f| std::fs::read_to_string(f).ok())
+        .map(|s| PathBuf::from(s.trim()));
+    let built_from = Some(PathBuf::from(env!("CARGO_MANIFEST_DIR")));
+    let starts = [std::env::current_exe().ok(), std::env::current_dir().ok(), remembered, built_from];
     for start in starts.into_iter().flatten() {
         for dir in start.ancestors() {
-            if is_root(dir) {
+            if is_repo_root(dir) {
                 return Some(dir.to_path_buf());
             }
         }
     }
     None
+}
+
+/// No repo found: ask for the folder (and remember it) instead of exiting silently.
+fn pick_repo_root() -> Option<PathBuf> {
+    loop {
+        let dir = rfd::FileDialog::new()
+            .set_title("Select the Festina-Lente repository folder")
+            .pick_folder()?;
+        if is_repo_root(&dir) {
+            if let Some(f) = remembered_repo_file() {
+                if let Some(parent) = f.parent() {
+                    let _ = std::fs::create_dir_all(parent);
+                }
+                let _ = std::fs::write(f, dir.display().to_string());
+            }
+            return Some(dir);
+        }
+        rfd::MessageDialog::new()
+            .set_level(rfd::MessageLevel::Error)
+            .set_title("Festina Lente")
+            .set_description("That folder is not the Festina-Lente repository (it needs .git and progress.json).")
+            .set_buttons(rfd::MessageButtons::Ok)
+            .show();
+    }
 }
 
 fn ctx(repo: &Path) -> Ctx {
@@ -305,7 +343,7 @@ async fn reveal(state: State<'_, AppCtx>, which: String) -> Result<(), String> {
 }
 
 fn main() {
-    let Some(repo) = find_repo_root() else {
+    let Some(repo) = find_repo_root().or_else(pick_repo_root) else {
         eprintln!("Festina Lente must run from inside the Festina-Lente repository (a folder with .git and progress.json).");
         std::process::exit(1);
     };
