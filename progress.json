@@ -118,7 +118,7 @@
       "description": "Class components, summary and old-course bonus content (S14, S33–S40)"
     }
   },
-  "updatedAt": "2026-11-29T01:23:25.077Z",
+  "updatedAt": "2026-11-29T03:26:21.018Z",
   "sections": [
     {
       "id": "s01",
@@ -486,7 +486,7 @@
       "track": "core",
       "sourceDir": "2 - JavaScript Refresher",
       "repoDir": "Section 2 — JavaScript Refresher",
-      "createdAt": null,
+      "createdAt": "2026-11-29T03:26:21.018Z",
       "links": [
         {
           "label": "Module Resources (local)",
@@ -623,8 +623,8 @@
             "id": "s02-p01",
             "dir": "Section 2 — JavaScript Refresher/012-starting-project/code"
           },
-          "status": "not_started",
-          "startedAt": null,
+          "status": "in_progress",
+          "startedAt": "2026-11-29T03:26:21.018Z",
           "completedAt": null
         },
         {
