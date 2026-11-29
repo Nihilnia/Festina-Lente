@@ -12,7 +12,17 @@
 
 ## Key takeaways
 
-- 
+Default export and normal (named) export.
+
+Every file can only have one default export.
+Default exports can be imported with any name we want without defining with as keyword.
+Default exports can be imported directly without using curly braces.
+
+Normal exports should get their name expilicitly.
+If you want to change their name as keyword is a must.
+Curly braces usage is a must.
+
+Asteriks is for group them. 
 
 ## Questions
 

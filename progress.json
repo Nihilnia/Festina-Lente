@@ -118,7 +118,7 @@
       "description": "Class components, summary and old-course bonus content (S14, S33–S40)"
     }
   },
-  "updatedAt": "2026-11-29T03:38:16.117Z",
+  "updatedAt": "2026-11-29T04:42:10.556Z",
   "sections": [
     {
       "id": "s01",
@@ -652,9 +652,9 @@
             "id": "s02-p01",
             "dir": "Section 2 — JavaScript Refresher/012-starting-project/code"
           },
-          "status": "in_progress",
+          "status": "done",
           "startedAt": "2026-11-29T03:38:16.117Z",
-          "completedAt": null
+          "completedAt": "2026-11-29T04:42:10.555Z"
         },
         {
           "id": "s02-l016",
