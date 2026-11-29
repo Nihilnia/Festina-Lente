@@ -118,7 +118,7 @@
       "description": "Class components, summary and old-course bonus content (S14, S33–S40)"
     }
   },
-  "updatedAt": "2026-11-29T00:35:58.616Z",
+  "updatedAt": "2026-11-29T00:37:35.429Z",
   "sections": [
     {
       "id": "s01",
@@ -217,8 +217,8 @@
           "project": {
             "role": "none"
           },
-          "status": "not_started",
-          "startedAt": null,
+          "status": "in_progress",
+          "startedAt": "2026-11-29T00:37:35.429Z",
           "completedAt": null
         },
         {
