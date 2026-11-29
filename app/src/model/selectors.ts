@@ -132,6 +132,72 @@ export function recentActivity(doc: ProgressDoc, limit = 40) {
   return events.sort((a, b) => b.at.localeCompare(a.at)).slice(0, limit);
 }
 
+/** A single Setup → Done span longer than this is an overnight gap, not study: it is capped. */
+export const MAX_SESSION_MIN = 240;
+
+export interface StudyDay {
+  /** Local calendar date, YYYY-MM-DD. */
+  date: string;
+  /** Wall-clock minutes between Setup and Done, overlaps merged. */
+  minutes: number;
+  /** Lessons completed that day. */
+  lessons: LessonRef[];
+  /** Sum of the roadmap's studyMin for those lessons (the plan's estimate). */
+  plannedMin: number;
+}
+
+const localYmd = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+/**
+ * Study time per local day: each done lesson spans startedAt (Setup) → completedAt (Done),
+ * attributed to the day of completedAt. Overlapping spans are merged so lessons set up in
+ * parallel are not counted twice. Newest day first. Mirrored in Rust by workflow/status.rs.
+ */
+export function studyByDay(doc: ProgressDoc): StudyDay[] {
+  const byDay = new Map<string, { spans: [number, number][]; lessons: LessonRef[] }>();
+  for (const ref of allLessons(doc)) {
+    const { startedAt, completedAt, status } = ref.lesson;
+    if (status !== "done" || !completedAt) continue;
+    const end = Date.parse(completedAt);
+    if (Number.isNaN(end)) continue;
+    const begin = startedAt ? Date.parse(startedAt) : NaN;
+    const start = Number.isNaN(begin) || begin > end ? end : Math.max(begin, end - MAX_SESSION_MIN * 60_000);
+    const key = localYmd(new Date(end));
+    const day = byDay.get(key) ?? { spans: [], lessons: [] };
+    day.spans.push([start, end]);
+    day.lessons.push(ref);
+    byDay.set(key, day);
+  }
+  const out: StudyDay[] = [];
+  for (const [date, { spans, lessons }] of byDay) {
+    spans.sort((a, b) => a[0] - b[0]);
+    let ms = 0;
+    let [cs, ce] = spans[0];
+    for (const [s, e] of spans.slice(1)) {
+      if (s <= ce) ce = Math.max(ce, e);
+      else {
+        ms += ce - cs;
+        [cs, ce] = [s, e];
+      }
+    }
+    ms += ce - cs;
+    lessons.sort((a, b) => (b.lesson.completedAt ?? "").localeCompare(a.lesson.completedAt ?? ""));
+    out.push({ date, minutes: ms / 60_000, lessons, plannedMin: lessons.reduce((n, r) => n + r.lesson.studyMin, 0) });
+  }
+  return out.sort((a, b) => b.date.localeCompare(a.date));
+}
+
+export function studyTotals(days: StudyDay[]) {
+  const minutes = days.reduce((n, d) => n + d.minutes, 0);
+  return { minutes, days: days.length, avg: days.length ? minutes / days.length : 0 };
+}
+
+export const fmtDay = (ymd: string) => {
+  const [y, m, d] = ymd.split("-").map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
+};
+
 export interface LessonFilter {
   query: string;
   tier: "all" | TierId;

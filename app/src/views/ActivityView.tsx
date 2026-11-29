@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { CloudUpload, RefreshCw } from "lucide-react";
-import { PageHeader } from "../components/Bits";
+import { Kpi, PageHeader, ProgressBar } from "../components/Bits";
 import type { OpView } from "../components/OpStepper";
 import type { ProgressDoc } from "../model/progress";
-import { fmtDateTime, lessonLabel, notesUrl, recentActivity } from "../model/selectors";
+import { fmtDateTime, fmtDay, fmtMin, lessonLabel, notesUrl, recentActivity, studyByDay, studyTotals } from "../model/selectors";
 import type { CommitEntry } from "../platform/types";
 
 interface ActivityProps {
@@ -23,7 +23,7 @@ export function ActivityView(p: ActivityProps) {
   return p.desktop ? <DesktopActivity {...p} /> : <WebActivity doc={p.doc} />;
 }
 
-function DesktopActivity({ commits, commitsError, ops, pendingPushes, busy, onRefresh, onRetryPush, onShowOp }: ActivityProps) {
+function DesktopActivity({ doc, commits, commitsError, ops, pendingPushes, busy, onRefresh, onRetryPush, onShowOp }: ActivityProps) {
   const [expanded, setExpanded] = useState<string | null>(null);
   return (
     <div className="view-scroll">
@@ -44,6 +44,8 @@ function DesktopActivity({ commits, commitsError, ops, pendingPushes, busy, onRe
           </>
         }
       />
+
+      <StudyTime doc={doc} />
 
       {ops.length > 0 && (
         <>
@@ -106,7 +108,9 @@ function WebActivity({ doc }: { doc: ProgressDoc }) {
   const events = recentActivity(doc, 60);
   return (
     <div className="view-scroll">
-      <PageHeader eyebrow="FESTINA // ACTIVITY" title="Activity" subtitle="Recently started and completed lessons." />
+      <PageHeader eyebrow="FESTINA // ACTIVITY" title="Activity" subtitle="Study time per day, plus recently started and completed lessons." />
+      <StudyTime doc={doc} />
+      <div className="fl-section-label">Lessons</div>
       {events.length === 0 && <div className="empty-state">No lessons started yet.</div>}
       {events.map((e) => (
         <div key={`${e.kind}-${e.ref.lesson.id}`} className="fl-commit">
@@ -121,5 +125,47 @@ function WebActivity({ doc }: { doc: ProgressDoc }) {
         </div>
       ))}
     </div>
+  );
+}
+
+/** Study time per day: Setup → Done span of each completed lesson, overlaps merged (see studyByDay). */
+function StudyTime({ doc }: { doc: ProgressDoc }) {
+  const days = studyByDay(doc);
+  const totals = studyTotals(days);
+  const shown = days.slice(0, 14);
+  const max = Math.max(1, ...shown.map((d) => d.minutes));
+  return (
+    <>
+      <div className="fl-section-label">Study time</div>
+      {days.length === 0 ? (
+        <div className="empty-state" style={{ marginBottom: 16 }}>
+          No lessons done yet. Time counts from Setup to Done.
+        </div>
+      ) : (
+        <>
+          <div className="kpi-grid fl-kpi-3">
+            <Kpi label="Total studied" value={fmtMin(totals.minutes)} tone="accent" />
+            <Kpi label="Study days" value={totals.days} />
+            <Kpi label="Avg per day" value={fmtMin(totals.avg)} />
+          </div>
+          <div className="fl-study-days">
+            {shown.map((d) => (
+              <div
+                key={d.date}
+                className="fl-study-day"
+                title={d.lessons.map((r) => `S${r.section.number} · ${lessonLabel(r.lesson)} ${r.lesson.title}`).join("\n")}
+              >
+                <span className="fl-study-date">{fmtDay(d.date)}</span>
+                <ProgressBar pct={(d.minutes / max) * 100} />
+                <span className="fl-study-min">{fmtMin(d.minutes)}</span>
+                <span className="fl-study-meta">
+                  {d.lessons.length} lesson{d.lessons.length === 1 ? "" : "s"} · plan {fmtMin(d.plannedMin)}
+                </span>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+    </>
   );
 }

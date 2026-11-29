@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { CheckCircle2, GitCommitHorizontal } from "lucide-react";
 import type { LessonRef } from "../model/progress";
+import { lessonLabel } from "../model/selectors";
 import type { DesktopApi, DonePreview } from "../platform/types";
 import { Modal } from "./Modal";
 
@@ -13,7 +14,7 @@ interface DoneDialogProps {
 
 /** "Done" commit dialog: Nihil: <Title> + body, staged paths from a dry-run git status. */
 export function DoneDialog({ api, r, onCancel, onConfirm }: DoneDialogProps) {
-  const [title, setTitle] = useState(r.lesson.title);
+  const [title, setTitle] = useState(`S${r.section.number} · ${lessonLabel(r.lesson)} - ${r.lesson.title}`);
   const [description, setDescription] = useState("");
   const [preview, setPreview] = useState<DonePreview | null>(null);
   const [previewError, setPreviewError] = useState<string | null>(null);

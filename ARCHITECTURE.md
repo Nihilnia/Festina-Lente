@@ -112,6 +112,18 @@ On confirm:
 2. Commit `Nihil: <Title>` with the description as the body, staging **the whole section folder** plus `progress.json`. This is the approved Phase 1 adjustment, so edits made in an earlier lesson's continued project are included.
 3. Push.
 
+**STATUS.md and LEARNING_LOG.md.** Both Setup and Done regenerate the repo-root `STATUS.md` (`workflow/status.rs`) and commit it with the step. The file holds:
+- the overview;
+- the study log;
+- in progress, up next and completed lessons;
+- the last 15 `Nihil:` commit notes.
+
+The Claude Project reads it (see `CLAUDE_PROJECT_INSTRUCTIONS.md`). The Done commit also includes `LEARNING_LOG.md` when that file exists. If a commit fails, the progress rollback rewrites `STATUS.md` as well.
+
+**Default Done title.** The title defaults to `S<section> · <label> - <title>`, for example `S1 · 010 - Why Do You Need A Special Project Setup`.
+
+**Study time.** Study time is measured from `startedAt` (Setup) to `completedAt` (Done) and counted on the local day of Done. Overlapping spans are merged, and any single span is capped at 4 h. Activity shows it per day; this is `studyByDay` in `selectors.ts`, mirrored by `status.rs`.
+
 The `progress.json` change guarantees the commit is never empty. If nothing else changed, the dialog says "only progress.json changed" before you confirm.
 
 ### 3.3 Git rules (`git.rs`)
@@ -154,6 +166,8 @@ The `progress.json` change guarantees the commit is never empty. If nothing else
 | Open lecture | For article lessons: opens `_local/<file>.html` in your default browser. |
 | Open in VS Code | Resolves `Code.exe` from the setting, then `%LOCALAPPDATA%\Programs\Microsoft VS Code\Code.exe`, then the folder of `code.cmd` on PATH. It launches **`Code.exe` directly** with the folder as an argument, skipping `code.cmd`, which breaks on `&` and `—`. |
 | Open folder / Open sandbox / links | `explorer.exe <path or url>`, as in Brain. |
+
+Paths are normalized with `open::native` before launch. `repoDir` uses `/`, and explorer falls back to Documents on mixed separators.
 
 ---
 

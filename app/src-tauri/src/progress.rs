@@ -41,6 +41,10 @@ pub struct Course {
 pub struct Plan {
     #[serde(default)]
     pub start_date: Option<String>,
+    #[serde(default)]
+    pub total_days: Option<u32>,
+    #[serde(default)]
+    pub hours_per_day: Option<f64>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -97,6 +101,8 @@ pub struct Lesson {
     pub links: Vec<Link>,
     pub repo_dir: String,
     pub project: Project,
+    #[serde(default)]
+    pub study_min: f64,
     pub status: String,
     #[serde(default)]
     pub started_at: Option<String>,

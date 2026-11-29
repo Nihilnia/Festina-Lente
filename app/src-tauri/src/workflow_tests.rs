@@ -196,6 +196,9 @@ fn setup_then_done_lands_on_the_mock_remote() {
 
     let files = m.remote_files();
     assert!(files.contains("001-welcome/notes.md"));
+    assert!(files.lines().any(|f| f == "STATUS.md"), "Setup commits STATUS.md:\n{files}");
+    let st = fs::read_to_string(m.repo.join("STATUS.md")).unwrap();
+    assert!(st.contains("## In progress") && st.contains("S1 · 001 - Welcome | Intro"), "{st}");
     assert!(!files.contains(".mp4") && !files.contains(".srt"), "media never reaches the remote:\n{files}");
 
     // Setup is idempotent: nothing new to commit or push.
@@ -225,9 +228,37 @@ fn setup_then_done_lands_on_the_mock_remote() {
     );
     let body = git(&m.repo, &["log", "-1", "--format=%b"]);
     assert_eq!(body.trim(), "What I took away.");
-    // Only progress.json + the section folder were committed.
+    // Only progress.json, STATUS.md + the section folder were committed.
     let changed = git(&m.repo, &["show", "--name-only", "--format=", "HEAD"]);
-    assert!(changed.lines().all(|l| l == "progress.json" || l.starts_with(SECTION)), "{changed}");
+    assert!(changed.lines().any(|l| l == "STATUS.md"), "{changed}");
+    assert!(
+        changed.lines().all(|l| l == "progress.json" || l == "STATUS.md" || l.starts_with(SECTION)),
+        "{changed}"
+    );
+    // STATUS.md carries the lesson as completed and the Done note being committed.
+    let st = git(&m.repo, &["show", "HEAD:STATUS.md"]);
+    assert!(st.contains(r"| S1 · 001 | Welcome \| Intro |"), "completed table:\n{st}");
+    assert!(st.contains("**Nihil: Learned the welcome**") && st.contains("> What I took away."), "{st}");
+    assert!(st.contains("## Study log") && st.contains("| 1 | 5 min |"), "{st}");
+    assert!(git(&m.repo, &["status", "--porcelain"]).trim().is_empty(), "worktree clean after Done");
+}
+
+#[test]
+fn learning_log_rides_along_with_the_next_done() {
+    let m = Mock::new("learnlog");
+    assert!(run_setup(&m.ctx(), &Rec::default(), "s01-l001").ok);
+    fs::write(m.repo.join("LEARNING_LOG.md"), "# Learning log\n\n## 2026-11-29\n- first entry\n").unwrap();
+    let p = done_preview(&m.repo, "s01-l001").unwrap();
+    assert!(p.paths.iter().any(|x| x.path == "LEARNING_LOG.md") && !p.only_progress, "{p:?}");
+    let d = run_done(&m.ctx(), &Rec::default(), "s01-l001", "S1 · 001 - Welcome", "");
+    assert!(d.ok, "{d:?}");
+    let changed = git(&m.repo, &["show", "--name-only", "--format=", "HEAD"]);
+    assert!(changed.lines().any(|l| l == "LEARNING_LOG.md"), "{changed}");
+    assert!(m.remote_files().lines().any(|f| f == "LEARNING_LOG.md"));
+    // Other root files never ride along.
+    fs::write(m.repo.join("OTHER.md"), "x\n").unwrap();
+    assert!(run_setup(&m.ctx(), &Rec::default(), "s01-l002").ok);
+    assert!(!m.remote_files().contains("OTHER.md"));
 }
 
 #[test]
@@ -356,6 +387,9 @@ fn guard_blocks_big_and_media_files_and_restores_status() {
     assert!(!d.ok, "{d:?}");
     assert_eq!(m.status_of("s01-l001"), "in_progress", "status rolled back after a failed commit");
     assert_eq!(m.remote_subjects().len(), 3);
+    let st = fs::read_to_string(m.repo.join("STATUS.md")).unwrap();
+    assert!(!st.contains("Hook rejects") && st.contains("## In progress"), "STATUS.md restored:\n{st}");
+    assert!(git(&m.repo, &["diff", "--", "STATUS.md"]).trim().is_empty(), "STATUS.md matches the last commit");
 }
 
 #[test]
@@ -402,4 +436,15 @@ fn scaffold_vite_react() {
     assert!(code.join("package.json").is_file());
     assert!(code.join("src").is_dir());
     fs::remove_dir_all(&t).unwrap();
+}
+
+/// Writes the real repo's STATUS.md from its progress.json + git log. Writes that one file only,
+/// commits nothing. Run with `cargo test -- --ignored write_real_status`.
+#[test]
+#[ignore]
+fn write_real_status_md() {
+    let repo = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let repo = repo.canonicalize().unwrap();
+    super::status::refresh(&repo, "main", None).unwrap();
+    println!("{}", fs::read_to_string(repo.join("STATUS.md")).unwrap());
 }

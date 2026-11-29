@@ -4,11 +4,20 @@ use crate::proc;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+/// Rebuilds a path from its components so every separator is the native `\`.
+/// `repo.join("Section 1 — …/010-…")` keeps the `/` from progress.json, and explorer.exe
+/// silently falls back to Documents when given a mixed-separator path.
+/// (Not `canonicalize`: its `\\?\` prefix breaks explorer.exe too.)
+pub fn native(p: &Path) -> PathBuf {
+    p.components().collect()
+}
+
 pub fn with_explorer(target: &Path) -> Result<(), String> {
+    let target = native(target);
     if !target.exists() {
         return Err(format!("{} does not exist", target.display()));
     }
-    spawn(Command::new("explorer.exe").arg(target))
+    spawn(Command::new("explorer.exe").arg(&target))
 }
 
 pub fn url(u: &str) -> Result<(), String> {
@@ -53,8 +62,21 @@ pub fn find_vscode(configured: Option<&str>) -> Option<PathBuf> {
 
 pub fn vscode(configured: Option<&str>, folder: &Path) -> Result<(), String> {
     let exe = find_vscode(configured).ok_or("VS Code (Code.exe) not found. Set its path in Settings.")?;
+    let folder = native(folder);
     if !folder.is_dir() {
         return Err(format!("{} does not exist", folder.display()));
     }
-    spawn(Command::new(exe).arg(folder))
+    spawn(Command::new(exe).arg(&folder))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::native;
+    use std::path::Path;
+
+    #[test]
+    fn native_rewrites_mixed_separators() {
+        let p = native(Path::new("C:\\a\\Festina-Lente").join("Section 1 — Getting Started/010-why setup/notes.md").as_path());
+        assert_eq!(p.to_string_lossy(), "C:\\a\\Festina-Lente\\Section 1 — Getting Started\\010-why setup\\notes.md");
+    }
 }

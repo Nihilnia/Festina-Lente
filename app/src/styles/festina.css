@@ -375,6 +375,50 @@
   color: var(--text-secondary);
 }
 
+/* Activity: study time per day */
+.kpi-grid.fl-kpi-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.fl-study-days {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 18px;
+}
+
+.fl-study-day {
+  display: grid;
+  grid-template-columns: 110px minmax(80px, 1fr) 64px 150px;
+  gap: 12px;
+  align-items: center;
+  padding: 7px 2px;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 12px;
+}
+
+.fl-study-date {
+  color: var(--text-secondary);
+}
+
+.fl-study-min {
+  font-family: var(--font-mono);
+  text-align: right;
+}
+
+.fl-study-meta {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+@media (max-width: 640px) {
+  .fl-study-day {
+    grid-template-columns: 84px minmax(60px, 1fr) 56px;
+  }
+  .fl-study-meta {
+    display: none;
+  }
+}
+
 .fl-commit-date {
   font-family: var(--font-mono);
   font-size: 10.5px;
