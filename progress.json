@@ -10,7 +10,7 @@
   "plan": {
     "hoursPerDay": 5.5,
     "totalDays": 20,
-    "startDate": null,
+    "startDate": "2026-11-29",
     "order": [
       1,
       2,
@@ -118,7 +118,7 @@
       "description": "Class components, summary and old-course bonus content (S14, S33–S40)"
     }
   },
-  "updatedAt": "2026-11-28T20:12:51.035Z",
+  "updatedAt": "2026-11-29T00:01:41.194Z",
   "sections": [
     {
       "id": "s01",
@@ -128,7 +128,7 @@
       "track": "core",
       "sourceDir": "1 - Getting Started",
       "repoDir": "Section 1 — Getting Started",
-      "createdAt": null,
+      "createdAt": "2026-11-29T00:01:41.194Z",
       "links": [],
       "lessons": [
         {
@@ -181,8 +181,8 @@
           "project": {
             "role": "none"
           },
-          "status": "not_started",
-          "startedAt": null,
+          "status": "in_progress",
+          "startedAt": "2026-11-29T00:01:41.194Z",
           "completedAt": null
         },
         {
